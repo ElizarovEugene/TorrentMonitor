@@ -166,6 +166,29 @@ class rutracker
 		extract($params);
 		$return = NULL;
 
+		// cf_clearance, полученный для предыдущего топика, действует для всего сайта: сначала пробуем
+		// обычный запрос с ним (доли секунды), а не решаем challenge заново для каждого топика (~14 с)
+		if (Sys::isCloudflarePage($page) && !empty(rutracker::$cf_cookies))
+		{
+			$retry = Sys::getUrlContent(
+				array(
+					'type'           => 'GET',
+					'returntransfer' => 1,
+					'encoding'       => 1,
+					'url'            => 'https://rutracker.org/forum/viewtopic.php?t='.$torrent_id,
+					'cookie'         => rutracker::$cf_cookies,
+					'useragent'      => rutracker::$cf_userAgent,
+				)
+			);
+			if ( ! empty($retry))
+				$page = $retry;
+			// cf_clearance истёк, и getUrlContent() сам решил challenge заново
+			if (!empty(Sys::$lastCfCookies))
+				rutracker::$cf_cookies = Sys::$lastCfCookies;
+			if (!empty(Sys::$lastCfUserAgent))
+				rutracker::$cf_userAgent = Sys::$lastCfUserAgent;
+		}
+
 		// curl_multi не поддерживает Byparr-fallback — обрабатываем CF-страницу здесь
 		if (Sys::isCloudflarePage($page))
 		{
