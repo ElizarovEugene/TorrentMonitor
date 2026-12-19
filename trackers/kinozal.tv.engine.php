@@ -345,7 +345,9 @@ class kinozaltv
 		{
 			preg_match('/(<title>.*<\/title>)/', $page, $titlearray);
 			//ищем на странице дату регистрации торрента
-			if (preg_match('/<li>Обновлен<span class="floatright green n">(.*)<\/span><\/li>/', $page, $array)
+			//при замене торрент-файла дата в боковой панели не меняется, новая дата есть только в уведомлении над описанием
+			if (preg_match('/<b>Торрент-файл обновлен ([^<]+)<\/b>/', $page, $array)
+				|| preg_match('/<li>Обновлен<span class="floatright green n">(.*)<\/span><\/li>/', $page, $array)
 				|| preg_match('/<li>Залит<span class="floatright green n">(.*)<\/span><\/li>/', $page, $array))
 				kinozaltv::work($titlearray, $array, $id, $tracker, $name, $torrent_id, $timestamp, $hash, $auto_update, $return);
 			else
