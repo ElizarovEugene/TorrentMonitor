@@ -166,8 +166,8 @@ class rutracker
 		extract($params);
 		$return = NULL;
 
-		// cf_clearance, полученный для предыдущей темы, действует для всего сайта: сначала пробуем
-		// обычный запрос с ним (доли секунды), а не решаем challenge заново для каждой темы (~14 с)
+		// cf_clearance, полученный для предыдущего топика, действует для всего сайта: сначала пробуем
+		// обычный запрос с ним (доли секунды), а не решаем challenge заново для каждого топика (~14 с)
 		if (Sys::isCloudflarePage($page) && !empty(rutracker::$cf_cookies))
 		{
 			$retry = Sys::getUrlContent(
