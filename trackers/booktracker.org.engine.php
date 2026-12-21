@@ -93,7 +93,11 @@ class booktracker
 					//если подходят - получаем куки
 					if (preg_match_all('/Set-Cookie: (.*);/iU', $page, $array))
 					{
-						booktracker::$sess_cookie = $array[1][0];
+						//bb_data - сессия, но первой может прийти bb_t: берём все куки, последнее значение каждой
+						$cookies = array();
+						foreach ($array[1] as $cookie)
+							$cookies[strtok($cookie, '=')] = $cookie;
+						booktracker::$sess_cookie = implode('; ', $cookies);
                         Database::setCookie($tracker, booktracker::$sess_cookie);
 						//запускам процесс выполнения, т.к. не может работать без кук
 						booktracker::$exucution = TRUE;
